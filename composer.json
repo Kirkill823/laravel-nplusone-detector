@@ -1,0 +1,25 @@
+{
+    "name": "kirkill823/laravel-nplusone-detector",
+    "description": "Smart N+1 query detector for Laravel with logging and strict modes.",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Kirkill823\\LaravelNplusoneDetector\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "kirkill823"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Kirkill823\\NPlusOneDetector\\NPlusOneServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "require": {}
+}
