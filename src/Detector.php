@@ -8,8 +8,12 @@ class Detector
 {
     protected array $queries = [];
     protected array $violations = [];
+    protected Whitelist $whitelist;
 
-    public function __construct(protected Whitelist $whitelist = new Whitelist()) {}
+    public function __construct(?Whitelist $whitelist = null)
+    {
+        $this->whitelist = $whitelist ?? new Whitelist();
+    }
 
     public function addQuery($sql, $bindings, $time)
     {
