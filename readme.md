@@ -1,20 +1,74 @@
+# How to use
 
-Have you ever had a Blade page take several seconds to render, and you can't figure out why? By the time you figure out N+1, you've checked everything from a clogged cache to a slow internet connection.
-I once ran into this problem, too. I realized it was N+1, but before I could, I had to rule out other possible issues, which took some time. This package allows you to rule out the N+1 issue by excluding it.
+This package helps detect N+1 query problems in Laravel applications, especially in Blade views.
 
-It's also possible to track requests specifically from the blade and block them to create a "All information comes from the controller" culture.
+## Installation
+
+```bash
+composer require kirkill823/laravel-nplusone-detector
+```
+
+Laravel auto-discovers the package service provider in most cases, so no manual registration is required.
+
+## Publish the config
+
+```bash
+php artisan vendor:publish --tag=nplusone-config
+```
+
+This creates `config/nplusone.php`.
+
+## Basic configuration
+
+```php
+// config/nplusone.php
+return [
+    'enabled' => env('NPLUSONE_ENABLED', env('APP_ENV') === 'local'),
+    'strategy' => env('NPLUSONE_STRATEGY', 'log'), // log, exception, both
+    'threshold' => env('NPLUSONE_THRESHOLD', 3),
+    'block_blade_queries' => env('NPLUSONE_BLOCK_BLADE_QUERIES', true),
+];
+```
+
+You can also configure it through your `.env` file:
+
+```env
+NPLUSONE_ENABLED=true
+NPLUSONE_STRATEGY=log
+NPLUSONE_THRESHOLD=3
+NPLUSONE_BLOCK_BLADE_QUERIES=true
+```
+
+## Available modes
+
+- `log` — writes warnings to the Laravel log only.
+- `exception` — throws an `NPlusOneException` and returns HTTP 500.
+- `both` — logs the warning and throws the exception.
+
+## Important
+
+This detector is intended mainly for local development and testing. In production, it is best to keep it disabled or use a very strict configuration.
+
+## Example
+
+```blade
+@foreach($users as $user)
+    {{ $user->posts->count() }}
+@endforeach
+```
+
+If this pattern triggers repeated queries inside a loop, the package will detect them and report the file and line where the query was triggered.
+
+---
+
+Have you ever had a Blade page take several seconds to render without knowing why? By the time you suspect N+1, you have already checked everything from a clogged cache to a slow internet connection.
+
+I once ran into this problem too. I realized it was N+1, but before I could confirm it, I had to rule out several other possible issues, which took time. This package helps you eliminate the N+1 issue early and quickly.
+
+It is also possible to track queries coming specifically from Blade and block them to encourage a stronger "all data should be prepared in the controller" approach.
 
 Why do you need another N+1 detector?
-Laravel's standard `preventLazyLoading` function is good, but it works on an all-or-nothing principle: either it does nothing or it crashes the application.
-My package offers two modes: "soft" (logging only) and "strict" (returning a 500 error).
-It groups queries by where they occur in the code, making it much easier to find the source of a problem in large projects.
 
-Знакома ситуация, когда Blade-страница рендерится несколько секунд, и вы не понимаете почему? Пока вы доберетесь до мысли об N+1, вы успеете проверить всё: от забитого кэша до медленного интернета.
-Вот и я как то раз столкнулся с такой проблемой, я понял, что проблема в N+1, но перед этим пришлось исключить другие возможные проблемы, что заняло какое то время, а данный пакет предлагает исключить путем исключения возможнойю проблемы с N+1
+Laravel's built-in `preventLazyLoading` is useful, but it works on an all-or-nothing basis: either it does nothing, or it crashes the application. My package offers two modes: "soft" (logging only) and "strict" (returning a 500 error).
 
-Также есть возможность отслеживать запросы конкретно из blade и блокировать их, чтобы создать культуру "Вся информация - от контроллера"
-
-Зачем нужен еще один детектор N+1?
-Стандартная функция `preventLazyLoading` в Laravel хороша, но она работает по принципу «всё или ничего»: либо не делает ничего, либо приводит к сбою приложения.
-Мой пакет предлагает два режима: «мягкий» (только логирование) и «строгий» (выдача ошибки 500).
-Он группирует запросы по месту их возникновения в коде, что значительно упрощает поиск источника проблемы в крупных проектах.
+It groups queries by their origin in the code, making it much easier to find the source of the problem in large projects.
