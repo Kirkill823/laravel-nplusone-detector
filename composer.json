@@ -3,16 +3,48 @@
     "description": "Smart N+1 query detector for Laravel with logging and strict modes.",
     "type": "library",
     "license": "MIT",
-    "autoload": {
-        "psr-4": {
-            "Kirkill823\\LaravelNplusoneDetector\\": "src/"
-        }
+    "keywords": [
+        "laravel",
+        "nplusone",
+        "n+1",
+        "eloquent",
+        "performance",
+        "debugbar",
+        "query optimization"
+    ],
+    "homepage": "https://github.com/Kirkill823/laravel-nplusone-detector",
+    "support": {
+        "issues": "https://github.com/Kirkill823/laravel-nplusone-detector/issues",
+        "source": "https://github.com/Kirkill823/laravel-nplusone-detector"
     },
     "authors": [
         {
             "name": "kirkill823"
         }
     ],
+    "require": {
+        "php": "^8.1",
+        "illuminate/support": "^10.0|^11.0|^12.0",
+        "illuminate/database": "^10.0|^11.0|^12.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0|^10.0",
+        "phpunit/phpunit": "^10.5|^11.0",
+        "barryvdh/laravel-debugbar": "^3.9"
+    },
+    "suggest": {
+        "barryvdh/laravel-debugbar": "Allows viewing N+1 violations in a dedicated Debugbar tab."
+    },
+    "autoload": {
+        "psr-4": {
+            "Kirkill823\\NPlusOneDetector\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kirkill823\\NPlusOneDetector\\Tests\\": "tests/"
+        }
+    },
     "extra": {
         "laravel": {
             "providers": [
@@ -21,5 +53,8 @@
         }
     },
     "minimum-stability": "dev",
-    "require": {}
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
 }

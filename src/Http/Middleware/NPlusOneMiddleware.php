@@ -3,9 +3,9 @@
 namespace Kirkill823\NPlusOneDetector\Http\Middleware;
 
 use Closure;
-use YourName\NPlusOneDetector\Detector;
-use YourName\NPlusOneDetector\Exceptions\NPlusOneException;
 use Illuminate\Support\Facades\Log;
+use Kirkill823\NPlusOneDetector\Detector;
+use Kirkill823\NPlusOneDetector\Exceptions\NPlusOneException;
 
 class NPlusOneMiddleware
 {
@@ -17,16 +17,15 @@ class NPlusOneMiddleware
 
         if ($this->detector->hasViolations()) {
             $violations = $this->detector->getViolations();
+            $strategy = config('nplusone.strategy');
 
-            // Логирование
-            if (config('nplusone.strategy') === 'log' || config('nplusone.strategy') === 'both') {
+            if ($strategy === 'log' || $strategy === 'both') {
                 foreach ($violations as $v) {
                     Log::warning("N+1 Detected: {$v['sql']} at {$v['trace']['file']}:{$v['trace']['line']}");
                 }
             }
 
-            //  Режим 500 (Exception)
-            if (config('nplusone.strategy') === 'exception' || config('nplusone.strategy') === 'both') {
+            if ($strategy === 'exception' || $strategy === 'both') {
                 throw new NPlusOneException($violations);
             }
         }
